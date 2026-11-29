@@ -283,7 +283,7 @@ export function computePerformance(rows) {
       periodPct = (r.nav - r.flow) / prev - 1;
       cum = (1 + cum) * (1 + periodPct) - 1;
     }
-    points.push({ date: r.date, nav: r.nav, flow: i ? r.flow : 0, contributed, cum, periodPct });
+    points.push({ date: r.date, nav: r.nav, flow: i ? r.flow : 0, contributed, cum, periodPct, simple: contributed > 0 ? r.nav / contributed - 1 : 0 });
   });
   const last = points[points.length - 1];
   const prevYearEnd = `${+last.date.slice(0, 4) - 1}-12-31`;
@@ -457,7 +457,7 @@ export async function onRequestGet(context) {
   if (!sheetUrl || !env.FINNHUB_KEY) return json(demoResponse());
 
   const cache = caches.default;
-  const cacheKey = new Request(new URL("/api/portfolio?v=5", request.url).toString()); // bump v when the response shape changes
+  const cacheKey = new Request(new URL("/api/portfolio?v=6", request.url).toString()); // bump v when the response shape changes
   const hit = await cache.match(cacheKey);
   if (hit) return hit;
 

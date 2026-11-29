@@ -26,7 +26,7 @@ function renderPerf() {
   $("perf-block").hidden = !ok;
   if (!ok) return;
   setText("perf-note", state.chartMode === "return" && p.benchmark
-    ? "Solid line: K2 Capital (time-weighted). Dashed line: S&P 500 in CAD (VFV ETF), same start date."
+    ? "Solid line: K2 Capital gain ÷ capital contributed. Dashed line: S&P 500 in CAD (VFV ETF), same start date."
     : "Weekly snapshots of portfolio worth. Dashed line shows money contributed to the fund.");
   drawChart();
 }
@@ -52,7 +52,7 @@ function niceStep(raw) {
 function drawChart() {
   const host = $("chart");
   if (state.perf) setText("perf-note", state.chartMode === "return" && state.perf.benchmark
-    ? "Solid line: K2 Capital (time-weighted). Dashed line: S&P 500 in CAD (VFV ETF), same start date."
+    ? "Solid line: K2 Capital gain ÷ capital contributed. Dashed line: S&P 500 in CAD (VFV ETF), same start date."
     : "Weekly snapshots of portfolio worth. Dashed line shows money contributed to the fund.");
   const pts = state.perf && state.perf.points;
   if (!pts || !pts.length) { host.innerHTML = ""; return; }
@@ -60,7 +60,7 @@ function drawChart() {
   const mode = state.chartMode;
   const W = Math.max(host.clientWidth, 320), H = 320, m = { l: 58, r: 16, t: 14, b: 30 };
   const t = pts.map((p) => new Date(p.date + "T12:00:00").getTime());
-  const main = pts.map((p) => (mode === "value" ? p.nav : p.cum * 100));
+  const main = pts.map((p) => (mode === "value" ? p.nav : (p.simple != null ? p.simple : p.cum) * 100));
   const extra = mode === "value" ? pts.map((p) => p.contributed) : [];
   const bm = mode === "return" && state.perf.benchmark ? state.perf.benchmark.values.map((v) => (v == null ? null : v * 100)) : null;
   const bmVals = bm ? bm.filter((v) => v != null) : [];
@@ -116,7 +116,7 @@ function drawChart() {
     hx.hidden = hd.hidden = tip.hidden = false;
     tip.innerHTML = `<strong>${fmtDate(p.date)}</strong><br>` + (mode === "value"
       ? `Worth ${money(p.nav)}<br><span class="muted-cell">Contributed ${money(p.contributed)}</span>`
-      : `K2 ${pct(p.cum)}` + (bm && bm[best] != null ? `<br>S&amp;P 500 ${pct(bm[best] / 100)}` : "") + `<br><span class="muted-cell">Worth ${money(p.nav)}</span>`);
+      : `K2 ${pct(p.simple != null ? p.simple : p.cum)}` + (bm && bm[best] != null ? `<br>S&amp;P 500 ${pct(bm[best] / 100)}` : "") + `<br><span class="muted-cell">Worth ${money(p.nav)}</span>`);
     const left = Math.min(Math.max((cx / W) * box.width - 70, 4), box.width - 150);
     tip.style.left = left + "px";
     tip.style.top = Math.max((cy / H) * box.height - 70, 0) + "px";
