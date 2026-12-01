@@ -208,7 +208,7 @@ function renderHoldingsSummary() {
   if (nav && t.value) {
     const lev = t.value / nav;
     setValue("s-lev", lev.toFixed(2) + "x");
-    setText("s-lev-sub", lev > 1 ? `about ${money0(t.value - nav)} borrowed` : `about ${Math.round((1 - lev) * 100)}% cash`);
+    setText("s-lev-sub", lev > 1 ? `about ${money0(t.value - nav)} borrowed` : `about ${money0(nav - t.value)} in cash (${Math.round((1 - lev) * 100)}%)`);
   } else {
     setValue("s-lev", "–");
     setText("s-lev-sub", "needs Fund tab");
